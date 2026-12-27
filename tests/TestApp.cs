@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
@@ -15,6 +16,26 @@ public sealed class TestApp : WebApplicationFactory<Program>
 
     public string DatabasePath => Path.Combine(_folder.FullName, "test.db");
     public string? SeedManagerPassword { get; init; } = ManagerPassword;
+
+    // HTTPS, כי בייצור עוגיית הכניסה נשלחת רק בחיבור מאובטח
+    public TestApp() => ClientOptions.BaseAddress = new Uri("https://localhost");
+
+    // לקוח ששולח את הכותרת הנדרשת, כמו הדפדפן שלנו
+    public HttpClient CreateApiClient()
+    {
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Add("X-Garage-Client", "web");
+        return client;
+    }
+
+    public async Task<HttpClient> CreateLoggedInClient(string userName)
+    {
+        var client = CreateApiClient();
+        var password = userName == "manager" ? ManagerPassword : MechanicPassword;
+        var response = await client.PostAsJsonAsync("/api/auth/login", new { userName, password });
+        response.EnsureSuccessStatusCode();
+        return client;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

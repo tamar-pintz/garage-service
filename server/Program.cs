@@ -1,22 +1,55 @@
+using GarageService;
+using GarageService.Auth;
+using GarageService.Dashboard;
 using GarageService.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+    options.Limits.MaxRequestBodySize = 512 * 1024;
+});
+
 builder.Services.AddDatabase();
+builder.Services.AddAuth(builder.Environment);
+
+// בפיתוח בקשה לא תקינה זורקת חריגה. כאן היא מחזירה 400 בכל סביבה
+builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
 
 var app = builder.Build();
 
 app.PrepareDatabase();
 
-// קובצי React אחרי build נמצאים ב-wwwroot
+// הסדר חשוב: כל שלב מגן על אלה שאחריו
+app.UseSecurityHeaders();
+
+// הפירוט נכתב בלוג, והמשתמש מקבל הודעה כללית בלבד
+app.UseExceptionHandler(errorApp => errorApp.Run(context =>
+    context.Response.WriteAsJsonAsync(new ErrorResponse("אירעה תקלה בשרת. אפשר לנסות שוב בעוד רגע."))));
+
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHsts();
+    app.UseHttpsRedirection();
+}
+
+// קובצי React אחרי build נמצאים ב-wwwroot, ופתוחים גם לפני הכניסה
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
-app.MapGet("/api/health", () => Results.Text("ok"));
+app.UseClientHeaderCheck();
+app.UseRateLimiter();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/api/health", () => Results.Text("ok")).AllowAnonymous();
+app.MapAuth();
+app.MapDashboard();
 
 // נתיב API שלא קיים מחזיר 404. כל נתיב אחר מחזיר את דף React, והניתוב נעשה בלקוח
-app.MapFallback("/api/{**path}", () => Results.NotFound());
-app.MapFallbackToFile("index.html");
+app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
+app.MapFallbackToFile("index.html").AllowAnonymous();
 
 app.Run();
 
