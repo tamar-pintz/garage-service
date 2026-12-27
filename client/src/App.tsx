@@ -52,7 +52,7 @@ export default function App() {
       <header className="header">
         <div className="brand">
           <img src="/favicon.svg" alt="" />
-          <span>ניהול טיפולי רכב</span>
+          <span>מוסכניק</span>
         </div>
         {user && (
           <>
