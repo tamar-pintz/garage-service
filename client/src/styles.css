@@ -197,3 +197,44 @@ textarea {
   margin: 0;
   font-weight: 600;
 }
+
+.signature {
+  max-width: 600px;
+  margin-top: 0.75rem;
+}
+
+.signature-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.signature-head button {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.signature canvas {
+  display: block;
+  width: 100%;
+  /* היחס קבוע, כדי שהחתימה תתאים גם אחרי סיבוב הטלפון */
+  aspect-ratio: 5 / 2;
+  /* צל ולא border: מסגרת רגילה הייתה מזיזה את נקודות החתימה */
+  box-shadow: 0 0 0 1px var(--muted);
+  border-radius: 6px;
+  background: #fff;
+  cursor: crosshair;
+  /* הדף לא נגלל בזמן חתימה במגע */
+  touch-action: none;
+}
+
+.signature canvas.invalid {
+  box-shadow: 0 0 0 1px var(--error);
+}

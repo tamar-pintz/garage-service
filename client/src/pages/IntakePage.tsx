@@ -1,8 +1,9 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { api, errorMessage } from '../api'
+import SignatureField from '../components/SignatureField'
 import VehicleCard, { type Vehicle } from '../components/VehicleCard'
 
-type Field = 'plate' | 'fault' | 'treatment'
+type Field = 'plate' | 'fault' | 'treatment' | 'signature'
 
 export default function IntakePage() {
   const [plate, setPlate] = useState('')
@@ -11,6 +12,7 @@ export default function IntakePage() {
   const [searchError, setSearchError] = useState('')
   const [fault, setFault] = useState('')
   const [treatment, setTreatment] = useState('')
+  const [signature, setSignature] = useState('')
   const [showErrors, setShowErrors] = useState(false)
   const [notice, setNotice] = useState('')
   // מספר החיפוש האחרון. תשובה של חיפוש קודם שהגיעה באיחור לא מוצגת
@@ -25,6 +27,7 @@ export default function IntakePage() {
     if (!vehicle) result.plate = 'יש לחפש רכב ולוודא שפרטיו מוצגים.'
     if (!isValidText(fault)) result.fault = 'יש לתאר את התקלה, ב-3 עד 2,000 תווים.'
     if (!isValidText(treatment)) result.treatment = 'יש לתאר את הטיפול, ב-3 עד 2,000 תווים.'
+    if (!signature) result.signature = 'יש לחתום בתוך המסגרת.'
     return result
   }
 
@@ -126,6 +129,8 @@ export default function IntakePage() {
           aria-describedby="treatment-error"
         />
         <p id="treatment-error" className="error" aria-live="polite">{errors.treatment}</p>
+
+        <SignatureField onChange={setSignature} error={errors.signature} />
 
         <button type="submit" className="button">שמירת הטיפול</button>
         <div aria-live="polite">{notice && <p className="notice">{notice}</p>}</div>
