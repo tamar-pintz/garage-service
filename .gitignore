@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+TestResults/
+
+# לקוח
+node_modules/
+*.tsbuildinfo
+
+# תוצר build של הלקוח
+/server/wwwroot/
+
+# סודות מקומיים
+.env
+.env.*
