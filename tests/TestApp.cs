@@ -1,0 +1,42 @@
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Data.Sqlite;
+
+namespace GarageService.Tests;
+
+// השרת האמיתי עם מסד ותיקיית wwwroot זמניים, כך שהבדיקות לא נוגעות ב-garage.db
+public sealed class TestApp : WebApplicationFactory<Program>
+{
+    public const string PageMarker = "react-page";
+    public const string ManagerPassword = "manager-password-for-tests";
+    public const string MechanicPassword = "mechanic-password-for-tests";
+
+    private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("garage-tests-");
+
+    public string DatabasePath => Path.Combine(_folder.FullName, "test.db");
+    public string? SeedManagerPassword { get; init; } = ManagerPassword;
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        File.WriteAllText(Path.Combine(_folder.FullName, "index.html"), PageMarker);
+
+        // ב-Development מוגש wwwroot האמיתי, גם אם נקבעה תיקייה אחרת
+        builder.UseEnvironment("Production")
+            .UseWebRoot(_folder.FullName)
+            .UseSetting("DatabasePath", DatabasePath)
+            .UseSetting("SeedPasswords:manager", SeedManagerPassword)
+            .UseSetting("SeedPasswords:mechanic", MechanicPassword);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        base.Dispose(disposing);
+        if (disposing && _folder.Exists)
+        {
+            // משחרר את הקובץ, אחרת Windows לא מאפשר למחוק אותו
+            SqliteConnection.ClearAllPools();
+            _folder.Delete(recursive: true);
+            _folder.Refresh();
+        }
+    }
+}

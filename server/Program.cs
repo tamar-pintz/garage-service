@@ -1,6 +1,12 @@
+using GarageService.Data;
+
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDatabase();
+
 var app = builder.Build();
+
+app.PrepareDatabase();
 
 // קובצי React אחרי build נמצאים ב-wwwroot
 app.UseDefaultFiles();
