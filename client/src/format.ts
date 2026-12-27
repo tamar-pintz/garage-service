@@ -19,6 +19,11 @@ export function todayInIsrael() {
   return `${parts.year}-${parts.month}-${parts.day}`
 }
 
+// yyyy-MM לשם החודש
+export function monthName(month: string, style: 'long' | 'short') {
+  return new Intl.DateTimeFormat('he-IL', { month: style, timeZone: 'UTC' }).format(new Date(`${month}-01T00:00:00Z`))
+}
+
 type NamedVehicle = { manufacturer: string | null; model: string | null; year: number | null }
 
 export function vehicleName({ manufacturer, model, year }: NamedVehicle) {

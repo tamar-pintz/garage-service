@@ -34,6 +34,13 @@ public record ServicePeriod(DateTime? StartUtc, DateTime? EndUtc)
         return records;
     }
 
+    // היום הראשון בחודש שבו חל הזמן לפי שעון ישראל
+    public static DateOnly MonthInIsrael(DateTime utc)
+    {
+        var local = TimeZoneInfo.ConvertTimeFromUtc(utc, Israel);
+        return new DateOnly(local.Year, local.Month, 1);
+    }
+
     private static bool TryReadDate(string? text, out DateOnly? date)
     {
         date = null;

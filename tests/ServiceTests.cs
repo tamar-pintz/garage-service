@@ -153,7 +153,7 @@ public sealed class ServiceTests : IDisposable
 
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
         Assert.Equal(await ReadId(first), await ReadId(second));
-        Assert.Equal(9, CountRecords());
+        Assert.Equal(17, CountRecords());
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class ServiceTests : IDisposable
 
         Assert.All(responses, r => Assert.True(r.IsSuccessStatusCode));
         Assert.Single((await Task.WhenAll(responses.Select(ReadId))).Distinct());
-        Assert.Equal(9, CountRecords());
+        Assert.Equal(17, CountRecords());
     }
 
     [Fact]
@@ -221,7 +221,7 @@ public sealed class ServiceTests : IDisposable
 
         var services = await Search(client, "");
 
-        Assert.Equal(8, services.Count);
+        Assert.Equal(16, services.Count);
         Assert.Equal(services.OrderByDescending(s => s.CreatedAtUtc), services);
         Assert.All(services, s => Assert.Equal(DateTimeKind.Utc, s.CreatedAtUtc.Kind));
         Assert.DoesNotContain("signature", await client.GetStringAsync("/api/services"), StringComparison.OrdinalIgnoreCase);
@@ -234,8 +234,8 @@ public sealed class ServiceTests : IDisposable
         await Save(client, fault: "100% מילה-ייחודית", treatment: "החלפת FILTER");
 
         Assert.All(await Search(client, "206-28-202"), s => Assert.Equal("20628202", s.Plate));
-        Assert.Equal(2, (await Search(client, "206-28-202")).Count);
-        Assert.Equal(3, (await Search(client, " ignis ")).Count);
+        Assert.Equal(4, (await Search(client, "206-28-202")).Count);
+        Assert.Equal(5, (await Search(client, " ignis ")).Count);
         Assert.Single(await Search(client, "מילה-ייחודית"));
         Assert.Single(await Search(client, "filter"));
         // תווים מיוחדים הם טקסט רגיל
@@ -276,7 +276,7 @@ public sealed class ServiceTests : IDisposable
         var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), $"/api/services/{id}"));
 
         Assert.False(response.IsSuccessStatusCode);
-        Assert.Equal(8, CountRecords());
+        Assert.Equal(16, CountRecords());
     }
 
     private static Task<HttpResponseMessage> Save(
@@ -298,7 +298,7 @@ public sealed class ServiceTests : IDisposable
     }
 
     // שמונת טיפולי הדוגמה בלבד
-    private void AssertNothingWasSaved() => Assert.Equal(8, CountRecords());
+    private void AssertNothingWasSaved() => Assert.Equal(16, CountRecords());
 
     private static async Task AssertError(HttpResponseMessage response, HttpStatusCode status, string message)
     {

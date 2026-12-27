@@ -103,7 +103,7 @@ public sealed class SecurityTests : IDisposable
         Assert.Equal("application/json", details.Content.Headers.ContentType!.MediaType);
         Assert.Equal(text, (await details.Content.ReadFromJsonAsync<ServiceDetails>())!.FaultDescription);
         // כל הטיפולים עדיין קיימים
-        Assert.Equal(9, (await client.GetFromJsonAsync<List<ServiceSummary>>("/api/services"))!.Count);
+        Assert.Equal(17, (await client.GetFromJsonAsync<List<ServiceSummary>>("/api/services"))!.Count);
     }
 
     [Fact]

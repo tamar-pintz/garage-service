@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { api, errorMessage } from '../api'
+import MonthlyChart, { type MonthCount } from '../components/MonthlyChart'
 import PeriodPicker, { allTime, type Period } from '../components/PeriodPicker'
 import ServiceList from '../components/ServiceList'
 import { vehicleName } from '../format'
@@ -12,7 +13,12 @@ type RepeatVehicle = {
   serviceCount: number
 }
 
-type Summary = { serviceCount: number; vehicleCount: number; repeatVehicles: RepeatVehicle[] }
+type Summary = {
+  serviceCount: number
+  vehicleCount: number
+  repeatVehicles: RepeatVehicle[]
+  months: MonthCount[]
+}
 
 export default function DashboardPage() {
   const [period, setPeriod] = useState<Period>(allTime)
@@ -79,6 +85,10 @@ export default function DashboardPage() {
             </li>
           ))}
         </ul>
+      )}
+
+      {!error && summary?.serviceCount !== 0 && (
+        <MonthlyChart months={summary?.months ?? []} isPartial={Boolean(from || to)} />
       )}
 
       <h2>רשימת הטיפולים</h2>

@@ -20,14 +20,14 @@ public sealed class DatabaseTests : IDisposable
         var records = db.ServiceRecords.Include(r => r.CreatedByUser).OrderBy(r => r.CreatedAtUtc).ToList();
 
         Assert.Equal(2, db.Users.Count());
-        Assert.Equal(8, records.Count);
+        Assert.Equal(16, records.Count);
         Assert.Equal(6, records.Select(r => r.Plate).Distinct().Count());
         Assert.All(records, r => Assert.Equal(PngHeader, r.SignaturePng.Take(8)));
 
         var first = records[0];
         Assert.Equal("22940201", first.Plate);
         Assert.Equal("מנהל", first.CreatedByUser!.UserName);
-        Assert.Equal(new DateTime(2026, 12, 1, 6, 40, 0), first.CreatedAtUtc);
+        Assert.Equal(new DateTime(2026, 10, 12, 6, 20, 0), first.CreatedAtUtc);
         Assert.Equal(DateTimeKind.Utc, first.CreatedAtUtc.Kind);
     }
 

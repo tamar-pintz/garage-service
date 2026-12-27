@@ -65,6 +65,70 @@
   "services": [
     {
       "vehicle": "A",
+      "createdAtUtc": "2026-10-12T06:20:00Z",
+      "createdBy": "manager",
+      "fault": "טיפול תקופתי.",
+      "treatment": "החלפת שמן מנוע ומסנן שמן, בדיקת בלמים, נוזלים ולחץ אוויר בצמיגים.",
+      "signature": 0
+    },
+    {
+      "vehicle": "C",
+      "createdAtUtc": "2026-10-20T07:45:00Z",
+      "createdBy": "mechanic",
+      "fault": "המזגן לא מקרר.",
+      "treatment": "אותרה נזילה בצינור גז. הצינור הוחלף, המערכת מולאה בגז ונבדקה תקינה.",
+      "signature": 1
+    },
+    {
+      "vehicle": "D",
+      "createdAtUtc": "2026-10-28T11:30:00Z",
+      "createdBy": "mechanic",
+      "fault": "רעידות בהגה במהירות גבוהה.",
+      "treatment": "איזון ארבעת הגלגלים והחלפת שני צמיגים קדמיים שחוקים.",
+      "signature": 2
+    },
+    {
+      "vehicle": "B",
+      "createdAtUtc": "2026-11-03T08:10:00Z",
+      "createdBy": "manager",
+      "fault": "נורת לחץ אוויר בצמיגים דולקת.",
+      "treatment": "תוקן תקר בצמיג אחורי ימני, לחץ האוויר הושלם והחיישן אופס.",
+      "signature": 0
+    },
+    {
+      "vehicle": "D",
+      "createdAtUtc": "2026-11-09T09:40:00Z",
+      "createdBy": "mechanic",
+      "fault": "חלון הנהג לא נסגר עד הסוף.",
+      "treatment": "החלפת מנגנון החלון ושימון המסילות. החלון נבדק ופועל תקין.",
+      "signature": 1
+    },
+    {
+      "vehicle": "A",
+      "createdAtUtc": "2026-11-15T07:05:00Z",
+      "createdBy": "mechanic",
+      "fault": "רעש מהמתלה הקדמי בנסיעה על פסי האטה.",
+      "treatment": "החלפת גומיות מייצב קדמיות וחיזוק ברגי המתלה. הרעש נפסק בנסיעת מבחן.",
+      "signature": 2
+    },
+    {
+      "vehicle": "C",
+      "createdAtUtc": "2026-11-19T12:15:00Z",
+      "createdBy": "manager",
+      "fault": "כתם שמן מתחת לרכב.",
+      "treatment": "החלפת אטם מכסה שסתומים, ניקוי המנוע והשלמת שמן. לא נמצאה נזילה נוספת.",
+      "signature": 0
+    },
+    {
+      "vehicle": "B",
+      "createdAtUtc": "2026-11-25T10:25:00Z",
+      "createdBy": "mechanic",
+      "fault": "הנעילה המרכזית לא מגיבה לשלט.",
+      "treatment": "החלפת סוללה בשלט וסנכרון מחדש. הנעילה נבדקה בכל הדלתות.",
+      "signature": 1
+    },
+    {
+      "vehicle": "A",
       "createdAtUtc": "2026-12-01T06:40:00Z",
       "createdBy": "manager",
       "fault": "נורת מנוע נדלקה בנסיעה, והרכב מגמגם בהאצה.",

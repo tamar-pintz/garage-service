@@ -673,6 +673,63 @@ button.stat:enabled {
   margin-inline-start: auto;
 }
 
+.months {
+  display: flex;
+  max-width: 720px;
+  height: 11rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.months li {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.months li > span:last-child {
+  min-height: 1.3em;
+}
+
+/* קו הבסיס של העמודות */
+.month-plot {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  width: 100%;
+  min-height: 0;
+  margin-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.month-plot strong {
+  flex: none;
+  color: var(--text);
+}
+
+.month-bar {
+  flex: 0 1 auto;
+  width: min(24px, 60%);
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+}
+
+.months-note {
+  margin: 0.25rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
 @media (max-width: 700px) {
   /* אחרי הכניסה: תפריט ויציאה בשורה אחת, כדי להשאיר מקום לתוכן */
   .header {
@@ -785,6 +842,14 @@ button.stat:enabled {
     order: 1;
     margin-inline-start: auto;
     font-size: 1.2rem;
+  }
+
+  .months {
+    height: 8.5rem;
+  }
+
+  .months li {
+    font-size: 0.6875rem;
   }
 
   .repeats {
