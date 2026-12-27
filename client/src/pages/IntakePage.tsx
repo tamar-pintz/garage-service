@@ -1,22 +1,35 @@
-import { useRef, useState, type FormEvent } from 'react'
-import { api, errorMessage } from '../api'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { api, ApiError, errorMessage } from '../api'
+import type { User } from '../auth'
 import SignatureField from '../components/SignatureField'
 import VehicleCard, { type Vehicle } from '../components/VehicleCard'
+import { clearDraft, getDraft, keepDraft, type IntakeForm } from '../draft'
 
 type Field = 'plate' | 'fault' | 'treatment' | 'signature'
 
-export default function IntakePage() {
-  const [plate, setPlate] = useState('')
-  const [vehicle, setVehicle] = useState<Vehicle | null>(null)
+export default function IntakePage({ user }: { user: User }) {
+  const navigate = useNavigate()
+  const [draft] = useState(() => getDraft(user.id))
+  const [clientRequestId] = useState(() => draft?.clientRequestId ?? crypto.randomUUID())
+  const [plate, setPlate] = useState(draft?.plate ?? '')
+  const [vehicle, setVehicle] = useState<Vehicle | null>(draft?.vehicle ?? null)
   const [isSearching, setIsSearching] = useState(false)
   const [searchError, setSearchError] = useState('')
-  const [fault, setFault] = useState('')
-  const [treatment, setTreatment] = useState('')
-  const [signature, setSignature] = useState('')
+  const [fault, setFault] = useState(draft?.fault ?? '')
+  const [treatment, setTreatment] = useState(draft?.treatment ?? '')
+  const [signature, setSignature] = useState(draft?.signature ?? null)
   const [showErrors, setShowErrors] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   // מספר החיפוש האחרון. תשובה של חיפוש קודם שהגיעה באיחור לא מוצגת
   const lastSearch = useRef(0)
+  // הערכים העדכניים, גם אם המשתמש המשיך להקליד בזמן ההמתנה לשרת
+  const latestForm = useRef<IntakeForm>()
+  latestForm.current = { clientRequestId, plate, vehicle, fault, treatment, signature }
+
+  // הטופס כבר הועתק למסך
+  useEffect(clearDraft, [])
 
   // השגיאות מחושבות בכל הקלדה, ולכן נעלמות ברגע שהשדה תקין
   const errors: Partial<Record<Field, string>> = showErrors ? validate() : {}
@@ -31,13 +44,18 @@ export default function IntakePage() {
     return result
   }
 
+  // כשפג התוקף מוצג מסך הכניסה והטופס יורד מהמסך. הוא יוצג שוב אחרי שאותו משתמש ייכנס
+  function keepFormIfExpired(error: unknown) {
+    if (error instanceof ApiError && error.status === 401) keepDraft(user.id, latestForm.current!)
+  }
+
   // הפרטים שמוצגים שייכים תמיד למספר שבשדה, כדי שלא יישמר טיפול על רכב אחר
   function resetVehicle() {
     lastSearch.current++
     setVehicle(null)
     setSearchError('')
     setIsSearching(false)
-    setNotice('')
+    setSaveError('')
   }
 
   async function handleSearch(event: FormEvent) {
@@ -56,15 +74,17 @@ export default function IntakePage() {
       const found = await api<Vehicle>(`/vehicles/${encodeURIComponent(plate)}`)
       if (thisSearch === lastSearch.current) setVehicle(found)
     } catch (error) {
+      keepFormIfExpired(error)
       if (thisSearch === lastSearch.current) setSearchError(errorMessage(error))
     } finally {
       if (thisSearch === lastSearch.current) setIsSearching(false)
     }
   }
 
-  function handleSave(event: FormEvent) {
+  async function handleSave(event: FormEvent) {
     event.preventDefault()
-    setNotice('')
+    if (isSaving) return
+    setSaveError('')
     setShowErrors(true)
 
     const [firstInvalid] = Object.keys(validate())
@@ -72,12 +92,32 @@ export default function IntakePage() {
       document.getElementById(firstInvalid)?.focus()
       return
     }
-    setNotice('הטופס מלא ותקין, אבל עוד לא נשמר: השמירה עדיין לא פעילה.')
+
+    setIsSaving(true)
+    try {
+      const { id } = await api<{ id: string }>('/services', {
+        method: 'POST',
+        body: {
+          clientRequestId,
+          // המספר של הרכב שפרטיו מוצגים. את שאר הפרטים השרת לוקח מהמאגר
+          plate: vehicle!.plate,
+          faultDescription: fault,
+          treatmentDescription: treatment,
+          signature: signature!.image,
+        },
+      })
+      navigate(`/services/${id}`, { replace: true, state: { justSaved: true } })
+    } catch (error) {
+      keepFormIfExpired(error)
+      setSaveError(`${errorMessage(error)} הפרטים והחתימה נשארו בטופס.`)
+      setIsSaving(false)
+    }
   }
 
   return (
     <section className="card">
       <h1>קליטת רכב</h1>
+      {draft && <p className="notice" role="status">הטופס שוחזר אחרי הכניסה מחדש. הטיפול עוד לא נשמר.</p>}
 
       <form onSubmit={handleSearch} noValidate>
         <label htmlFor="plate">מספר רישוי</label>
@@ -88,6 +128,7 @@ export default function IntakePage() {
             inputMode="numeric"
             autoComplete="off"
             value={plate}
+            disabled={isSaving}
             onChange={(event) => {
               setPlate(event.target.value)
               resetVehicle()
@@ -95,7 +136,7 @@ export default function IntakePage() {
             aria-invalid={Boolean(plateError)}
             aria-describedby="plate-error"
           />
-          <button type="submit" className="button" disabled={isSearching}>
+          <button type="submit" className="button" disabled={isSearching || isSaving}>
             {isSearching ? 'מחפש...' : 'חיפוש'}
           </button>
         </div>
@@ -108,32 +149,35 @@ export default function IntakePage() {
       </div>
 
       <form onSubmit={handleSave} noValidate>
-        <label htmlFor="fault">תיאור התקלה</label>
-        <textarea
-          id="fault"
-          rows={3}
-          value={fault}
-          onChange={(event) => setFault(event.target.value)}
-          aria-invalid={Boolean(errors.fault)}
-          aria-describedby="fault-error"
-        />
-        <p id="fault-error" className="error" aria-live="polite">{errors.fault}</p>
+        {/* בזמן השמירה הטופס נעול, כדי ששינוי לא יאבד במעבר למסך הפרטים */}
+        <fieldset disabled={isSaving}>
+          <label htmlFor="fault">תיאור התקלה</label>
+          <textarea
+            id="fault"
+            rows={3}
+            value={fault}
+            onChange={(event) => setFault(event.target.value)}
+            aria-invalid={Boolean(errors.fault)}
+            aria-describedby="fault-error"
+          />
+          <p id="fault-error" className="error" aria-live="polite">{errors.fault}</p>
 
-        <label htmlFor="treatment">אופן הטיפול</label>
-        <textarea
-          id="treatment"
-          rows={3}
-          value={treatment}
-          onChange={(event) => setTreatment(event.target.value)}
-          aria-invalid={Boolean(errors.treatment)}
-          aria-describedby="treatment-error"
-        />
-        <p id="treatment-error" className="error" aria-live="polite">{errors.treatment}</p>
+          <label htmlFor="treatment">אופן הטיפול</label>
+          <textarea
+            id="treatment"
+            rows={3}
+            value={treatment}
+            onChange={(event) => setTreatment(event.target.value)}
+            aria-invalid={Boolean(errors.treatment)}
+            aria-describedby="treatment-error"
+          />
+          <p id="treatment-error" className="error" aria-live="polite">{errors.treatment}</p>
 
-        <SignatureField onChange={setSignature} error={errors.signature} />
+          <SignatureField initial={draft?.signature} onChange={setSignature} error={errors.signature} />
 
-        <button type="submit" className="button">שמירת הטיפול</button>
-        <div aria-live="polite">{notice && <p className="notice">{notice}</p>}</div>
+          <button type="submit" className="button">{isSaving ? 'שומר...' : 'שמירת הטיפול'}</button>
+        </fieldset>
+        <p className="error" role="alert">{saveError}</p>
       </form>
     </section>
   )

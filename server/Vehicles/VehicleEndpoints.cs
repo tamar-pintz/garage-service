@@ -38,17 +38,20 @@ public static class VehicleEndpoints
         try
         {
             var vehicle = await registry.FindAsync(normalized, cancellationToken);
-            return vehicle is null
-                ? Results.NotFound(new ErrorResponse(
-                    "הרכב לא נמצא במאגר. המאגר כולל רכב פרטי פעיל משנת 1996 ורכב מסחרי עד 3.5 טון משנת 1998."))
-                : Results.Ok(vehicle);
+            return vehicle is null ? VehicleNotFound() : Results.Ok(vehicle);
         }
         catch (VehicleRegistryUnavailableException e)
         {
             logger.LogWarning(e, "Vehicle lookup failed");
-            return Results.Json(
-                new ErrorResponse("מאגר משרד התחבורה לא זמין כרגע. אפשר לנסות שוב בעוד רגע."),
-                statusCode: StatusCodes.Status503ServiceUnavailable);
+            return RegistryUnavailable();
         }
     }
+
+    // משמשות גם את שמירת הטיפול
+    public static IResult VehicleNotFound() => Results.NotFound(new ErrorResponse(
+        "הרכב לא נמצא במאגר. המאגר כולל רכב פרטי פעיל משנת 1996 ורכב מסחרי עד 3.5 טון משנת 1998."));
+
+    public static IResult RegistryUnavailable() => Results.Json(
+        new ErrorResponse("מאגר משרד התחבורה לא זמין כרגע. אפשר לנסות שוב בעוד רגע."),
+        statusCode: StatusCodes.Status503ServiceUnavailable);
 }

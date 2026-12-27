@@ -2,6 +2,7 @@ using GarageService;
 using GarageService.Auth;
 using GarageService.Dashboard;
 using GarageService.Data;
+using GarageService.Services;
 using GarageService.Vehicles;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -49,10 +50,11 @@ app.UseRateLimiter();
 app.MapGet("/api/health", () => Results.Text("ok")).AllowAnonymous();
 app.MapAuth();
 app.MapVehicles();
+app.MapServices();
 app.MapDashboard();
 
 // נתיב API שלא קיים מחזיר 404. כל נתיב אחר מחזיר את דף React, והניתוב נעשה בלקוח
-app.MapFallback("/api/{**path}", () => Results.NotFound()).AllowAnonymous();
+app.MapFallback("/api/{**path}", () => Results.NotFound(new ErrorResponse("הכתובת לא נמצאה."))).AllowAnonymous();
 app.MapFallbackToFile("index.html").AllowAnonymous();
 
 app.Run();

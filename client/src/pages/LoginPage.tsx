@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { errorMessage } from '../api'
 import { useAuth } from '../auth'
+import { getDraft } from '../draft'
 
 export default function LoginPage() {
   const { login, notice } = useAuth()
@@ -22,7 +23,9 @@ export default function LoginPage() {
     setIsSending(true)
     try {
       const user = await login(userName, password)
-      navigate(user.role === 'Manager' ? '/dashboard' : '/', { replace: true })
+      // טופס שנקטע כשפג התוקף מחכה במסך הקליטה
+      const showDashboard = user.role === 'Manager' && !getDraft(user.id)
+      navigate(showDashboard ? '/dashboard' : '/', { replace: true })
     } catch (error) {
       setError(errorMessage(error))
       setIsSending(false)

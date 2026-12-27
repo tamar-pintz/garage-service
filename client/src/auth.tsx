@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, ApiError, errorMessage, setSessionExpiredHandler } from './api'
 
-export type User = { displayName: string; role: 'Manager' | 'Mechanic' }
+export type User = { id: number; displayName: string; role: 'Manager' | 'Mechanic' }
 
 type Auth = {
   // undefined: עוד לא ידוע. null: אין משתמש מחובר

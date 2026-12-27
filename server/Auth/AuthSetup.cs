@@ -12,6 +12,7 @@ public static class AuthSetup
     public const string ManagerOnly = "ManagerOnly";
     public const string LoginRateLimit = "login";
     public const string VehicleRateLimit = "vehicle";
+    public const string SaveRateLimit = "save";
 
     public static void AddAuth(this IServiceCollection services, IWebHostEnvironment environment)
     {
@@ -57,6 +58,11 @@ public static class AuthSetup
                 context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
 
+            // גם שמירה עלולה לפנות למאגר. המכסה נפרדת, כדי שחיפושים לא יחסמו שמירה
+            options.AddPolicy(SaveRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+
             options.OnRejected = async (context, _) =>
             {
                 var http = context.HttpContext;
@@ -64,9 +70,12 @@ public static class AuthSetup
                 http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("GarageService.Auth")
                     .LogWarning("Blocked by rate limit {Policy}, from {Ip}, user {UserId}", policy,
                         http.Connection.RemoteIpAddress, http.User.FindFirstValue(ClaimTypes.NameIdentifier));
-                await WriteError(http, StatusCodes.Status429TooManyRequests, policy == VehicleRateLimit
-                    ? "בוצעו יותר מדי חיפושים. יש להמתין דקה ולנסות שוב."
-                    : "בוצעו יותר מדי ניסיונות כניסה. יש להמתין דקה ולנסות שוב.");
+                await WriteError(http, StatusCodes.Status429TooManyRequests, policy switch
+                {
+                    VehicleRateLimit => "בוצעו יותר מדי חיפושים. יש להמתין דקה ולנסות שוב.",
+                    SaveRateLimit => "בוצעו יותר מדי ניסיונות שמירה. יש להמתין דקה ולנסות שוב.",
+                    _ => "בוצעו יותר מדי ניסיונות כניסה. יש להמתין דקה ולנסות שוב.",
+                });
             };
         });
     }

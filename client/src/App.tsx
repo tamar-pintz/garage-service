@@ -6,6 +6,7 @@ import DashboardPage from './pages/DashboardPage'
 import IntakePage from './pages/IntakePage'
 import LoginPage from './pages/LoginPage'
 import NotFoundPage from './pages/NotFoundPage'
+import ServiceDetailsPage from './pages/ServiceDetailsPage'
 import ServicesPage from './pages/ServicesPage'
 
 export default function App() {
@@ -36,8 +37,9 @@ export default function App() {
 
     return (
       <Routes>
-        <Route path="/" element={<IntakePage />} />
+        <Route path="/" element={<IntakePage user={user} />} />
         <Route path="/services" element={<ServicesPage />} />
+        <Route path="/services/:id" element={<ServiceDetailsPage />} />
         {/* נוחות בלבד. ההרשאה עצמה נאכפת בשרת */}
         <Route path="/dashboard" element={isManager ? <DashboardPage /> : <ManagerOnlyMessage />} />
         <Route path="*" element={<NotFoundPage />} />

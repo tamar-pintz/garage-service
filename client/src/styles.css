@@ -238,3 +238,120 @@ textarea {
 .signature canvas.invalid {
   box-shadow: 0 0 0 1px var(--error);
 }
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* הקנבס אינו שדה טופס, ולכן נעילת הטופס לא חלה עליו מעצמה */
+fieldset:disabled canvas {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.notice.success {
+  background: #e2f4e6;
+}
+
+.card h2 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.free-text {
+  margin: 0;
+  /* שומר על ירידות שורה שהוקלדו, ושובר גם מילה ארוכה */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.signature-image {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.page-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.list-status {
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.services {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.services th,
+.services td {
+  padding: 0.6rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.services th {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+/* טקסט ארוך מוצג במלואו במסך הפרטים */
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 700px) {
+  .services,
+  .services tbody,
+  .services tr,
+  .services td {
+    display: block;
+  }
+
+  .services thead {
+    display: none;
+  }
+
+  .services tr {
+    margin-bottom: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+  }
+
+  .services td {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.2rem 0;
+    border: 0;
+  }
+
+  .services td[data-label]::before {
+    content: attr(data-label);
+    flex: 0 0 6.5rem;
+    color: var(--muted);
+  }
+}

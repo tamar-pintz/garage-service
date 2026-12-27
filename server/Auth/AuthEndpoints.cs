@@ -9,7 +9,7 @@ namespace GarageService.Auth;
 
 public record LoginRequest(string? UserName, string? Password);
 
-public record UserResponse(string DisplayName, string Role);
+public record UserResponse(int Id, string DisplayName, string Role);
 
 public static class AuthEndpoints
 {
@@ -24,7 +24,10 @@ public static class AuthEndpoints
         auth.MapPost("/login", Login).AllowAnonymous().RequireRateLimiting(AuthSetup.LoginRateLimit);
         auth.MapPost("/logout", Logout);
         auth.MapGet("/me", (ClaimsPrincipal user) =>
-            new UserResponse(user.FindFirstValue(ClaimTypes.Name)!, user.FindFirstValue(ClaimTypes.Role)!));
+            new UserResponse(
+                int.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!),
+                user.FindFirstValue(ClaimTypes.Name)!,
+                user.FindFirstValue(ClaimTypes.Role)!));
     }
 
     private static async Task<IResult> Login(
@@ -59,7 +62,7 @@ public static class AuthEndpoints
 
         await context.SignInAsync(new ClaimsPrincipal(identity));
         logger.LogInformation("User {UserId} logged in", user.Id);
-        return Results.Ok(new UserResponse(user.DisplayName, user.Role.ToString()));
+        return Results.Ok(new UserResponse(user.Id, user.DisplayName, user.Role.ToString()));
     }
 
     private static Task Logout(HttpContext context)
