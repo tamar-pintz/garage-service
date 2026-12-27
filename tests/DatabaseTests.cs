@@ -26,7 +26,7 @@ public sealed class DatabaseTests : IDisposable
 
         var first = records[0];
         Assert.Equal("22940201", first.Plate);
-        Assert.Equal("manager", first.CreatedByUser!.UserName);
+        Assert.Equal("מנהל", first.CreatedByUser!.UserName);
         Assert.Equal(new DateTime(2026, 12, 1, 6, 40, 0), first.CreatedAtUtc);
         Assert.Equal(DateTimeKind.Utc, first.CreatedAtUtc.Kind);
     }
@@ -35,7 +35,7 @@ public sealed class DatabaseTests : IDisposable
     public void Passwords_are_stored_only_as_hashes()
     {
         using var scope = _app.Services.CreateScope();
-        var manager = scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Single(u => u.UserName == "manager");
+        var manager = scope.ServiceProvider.GetRequiredService<AppDbContext>().Users.Single(u => u.UserName == "מנהל");
 
         Assert.DoesNotContain(TestApp.ManagerPassword, manager.PasswordHash);
         Assert.Equal(PasswordVerificationResult.Success,
@@ -53,7 +53,7 @@ public sealed class DatabaseTests : IDisposable
 
     [Theory]
     [InlineData(null)]
-    [InlineData("too-short")]
+    [InlineData("abc")]
     public void Creating_a_database_without_a_proper_password_stops_with_a_clear_message(string? password)
     {
         using var app = new TestApp { SeedManagerPassword = password };

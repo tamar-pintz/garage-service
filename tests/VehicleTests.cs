@@ -28,7 +28,7 @@ public sealed class VehicleTests : IDisposable
     [Fact]
     public async Task Vehicle_details_come_from_the_registry_without_private_fields()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         var response = await client.GetAsync("/api/vehicles/229-40-201");
 
@@ -52,7 +52,7 @@ public sealed class VehicleTests : IDisposable
     [InlineData("22940201}")]
     public async Task Invalid_plate_returns_400_without_calling_the_registry(string plate)
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         var response = await client.GetAsync("/api/vehicles/" + Uri.EscapeDataString(plate));
 
@@ -64,7 +64,7 @@ public sealed class VehicleTests : IDisposable
     public async Task Unknown_vehicle_returns_404()
     {
         _app.Registry.Body = """{"success": true, "result": {"records": []}}""";
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await client.GetAsync("/api/vehicles/99999999"), HttpStatusCode.NotFound, "לא נמצא במאגר");
     }
@@ -118,7 +118,7 @@ public sealed class VehicleTests : IDisposable
             {"success": true, "result": {"records": [{"mispar_rechev": 22940201, "tozeret_nm": " ",
             "kinuy_mishari": "{{{new string('x', 101)}}}", "shnat_yitzur": 9999, "tokef_dt": "soon"}]}}
             """;
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         Assert.Equal(
             new Vehicle("22940201", null, null, null, null, null, null, null),
@@ -128,7 +128,7 @@ public sealed class VehicleTests : IDisposable
     [Fact]
     public async Task Search_is_always_live_and_only_saving_uses_the_last_result()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         await client.GetAsync("/api/vehicles/22940201");
         await client.GetAsync("/api/vehicles/22940201");
         Assert.Equal(2, _app.Registry.Requests.Count);
@@ -146,8 +146,8 @@ public sealed class VehicleTests : IDisposable
     [Fact]
     public async Task Searches_are_limited_per_user()
     {
-        var mechanic = await _app.CreateLoggedInClient("mechanic");
-        var manager = await _app.CreateLoggedInClient("manager");
+        var mechanic = await _app.CreateLoggedInClient("מכונאי");
+        var manager = await _app.CreateLoggedInClient("מנהל");
         for (var i = 0; i < 20; i++)
         {
             Assert.Equal(HttpStatusCode.OK, (await mechanic.GetAsync("/api/vehicles/22940201")).StatusCode);
@@ -161,7 +161,7 @@ public sealed class VehicleTests : IDisposable
 
     private async Task AssertUnavailable()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         await AssertError(
             await client.GetAsync("/api/vehicles/22940201"), HttpStatusCode.ServiceUnavailable, "לא זמין כרגע");
     }

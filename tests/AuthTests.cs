@@ -29,8 +29,8 @@ public sealed class AuthTests : IDisposable
     }
 
     [Theory]
-    [InlineData("manager", "Manager", HttpStatusCode.OK)]
-    [InlineData("mechanic", "Mechanic", HttpStatusCode.Forbidden)]
+    [InlineData("מנהל", "Manager", HttpStatusCode.OK)]
+    [InlineData("מכונאי", "Mechanic", HttpStatusCode.Forbidden)]
     public async Task Only_a_manager_can_reach_the_dashboard(string userName, string role, HttpStatusCode expected)
     {
         var client = await _app.CreateLoggedInClient(userName);
@@ -43,7 +43,7 @@ public sealed class AuthTests : IDisposable
     [Fact]
     public async Task Logout_ends_the_session()
     {
-        var client = await _app.CreateLoggedInClient("manager");
+        var client = await _app.CreateLoggedInClient("מנהל");
 
         Assert.Equal(HttpStatusCode.NoContent, (await client.PostAsync("/api/auth/logout", null)).StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/auth/me")).StatusCode);
@@ -52,7 +52,7 @@ public sealed class AuthTests : IDisposable
     [Fact]
     public async Task Login_cookie_is_protected()
     {
-        var response = await Login(_app.CreateApiClient(), "manager", TestApp.ManagerPassword);
+        var response = await Login(_app.CreateApiClient(), "מנהל", TestApp.ManagerPassword);
 
         var cookie = Assert.Single(response.Headers.GetValues("Set-Cookie")).ToLowerInvariant();
         Assert.Contains("httponly", cookie);
@@ -66,7 +66,7 @@ public sealed class AuthTests : IDisposable
         var client = _app.CreateApiClient();
 
         var unknownUser = await Login(client, "nobody", "wrong");
-        var wrongPassword = await Login(client, "manager", "wrong");
+        var wrongPassword = await Login(client, "מנהל", "wrong");
 
         Assert.Equal(HttpStatusCode.Unauthorized, unknownUser.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, wrongPassword.StatusCode);
@@ -91,10 +91,10 @@ public sealed class AuthTests : IDisposable
         var client = _app.CreateApiClient();
         for (var i = 0; i < 5; i++)
         {
-            Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, "manager", "wrong")).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await Login(client, "מנהל", "wrong")).StatusCode);
         }
 
-        var response = await Login(client, "manager", TestApp.ManagerPassword);
+        var response = await Login(client, "מנהל", TestApp.ManagerPassword);
 
         Assert.Equal(HttpStatusCode.TooManyRequests, response.StatusCode);
         var error = await response.Content.ReadFromJsonAsync<ErrorResponse>();
@@ -105,7 +105,7 @@ public sealed class AuthTests : IDisposable
     public async Task Changing_request_without_the_client_header_is_rejected()
     {
         // CreateClient, ולא CreateApiClient: בלי הכותרת
-        var response = await Login(_app.CreateClient(), "manager", TestApp.ManagerPassword);
+        var response = await Login(_app.CreateClient(), "מנהל", TestApp.ManagerPassword);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.False(response.Headers.Contains("Set-Cookie"));

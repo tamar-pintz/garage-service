@@ -35,7 +35,7 @@ public sealed class TestApp : WebApplicationFactory<Program>
     public async Task<HttpClient> CreateLoggedInClient(string userName)
     {
         var client = CreateApiClient();
-        var password = userName == "manager" ? ManagerPassword : MechanicPassword;
+        var password = userName == "מנהל" ? ManagerPassword : MechanicPassword;
         var response = await client.PostAsJsonAsync("/api/auth/login", new { userName, password });
         response.EnsureSuccessStatusCode();
         return client;

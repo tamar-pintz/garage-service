@@ -6,7 +6,7 @@ namespace GarageService.Data;
 
 public static class DatabaseSetup
 {
-    private const int MinPasswordLength = 16;
+    private const int MinPasswordLength = 4;
 
     public static void AddDatabase(this IServiceCollection services)
     {
@@ -39,16 +39,17 @@ public static class DatabaseSetup
 
     private static void AddSampleData(AppDbContext db, IConfiguration configuration, string seedPath)
     {
+        // המפתחות באנגלית משמשים בקובץ הדוגמה ובהגדרת הסיסמאות. שמות הכניסה בעברית
         var users = new Dictionary<string, User>
         {
-            ["manager"] = new() { UserName = "manager", DisplayName = "מנהל המוסך", Role = UserRole.Manager },
-            ["mechanic"] = new() { UserName = "mechanic", DisplayName = "עובד המוסך", Role = UserRole.Mechanic },
+            ["manager"] = new() { UserName = "מנהל", DisplayName = "מנהל המוסך", Role = UserRole.Manager },
+            ["mechanic"] = new() { UserName = "מכונאי", DisplayName = "עובד המוסך", Role = UserRole.Mechanic },
         };
 
         var hasher = new PasswordHasher<User>();
-        foreach (var user in users.Values)
+        foreach (var (key, user) in users)
         {
-            user.PasswordHash = hasher.HashPassword(user, ReadPassword(configuration, user.UserName));
+            user.PasswordHash = hasher.HashPassword(user, ReadPassword(configuration, key));
         }
 
         var seed = JsonSerializer.Deserialize<SeedFile>(File.ReadAllText(seedPath), new JsonSerializerOptions(JsonSerializerDefaults.Web))
@@ -83,9 +84,9 @@ public static class DatabaseSetup
     }
 
     // הודעת השגיאה באנגלית, כי עברית לא מוצגת נכון בכל חלון פקודה
-    private static string ReadPassword(IConfiguration configuration, string userName)
+    private static string ReadPassword(IConfiguration configuration, string userKey)
     {
-        var key = $"SeedPasswords:{userName}";
+        var key = $"SeedPasswords:{userKey}";
         var password = configuration[key];
         if (password is null || password.Length < MinPasswordLength)
         {

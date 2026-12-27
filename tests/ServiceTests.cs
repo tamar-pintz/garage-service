@@ -20,7 +20,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Service_and_signature_are_saved_together_and_can_be_viewed()
     {
-        var mechanic = await _app.CreateLoggedInClient("mechanic");
+        var mechanic = await _app.CreateLoggedInClient("מכונאי");
         var before = DateTime.UtcNow;
 
         var response = await Save(mechanic, plate: "229-40-201", fault: "  רעש בבלימה  ");
@@ -28,7 +28,7 @@ public sealed class ServiceTests : IDisposable
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var id = await ReadId(response);
         // גם משתמש אחר רואה את הטיפול
-        var manager = await _app.CreateLoggedInClient("manager");
+        var manager = await _app.CreateLoggedInClient("מנהל");
         var details = await manager.GetFromJsonAsync<ServiceDetails>($"/api/services/{id}");
         Assert.Equal(
             new Vehicle("22940201", "סוזוקי יפן", "IGNIS", "GLX", 2018, "זהב מטאלי", "בנזין", new DateOnly(2027, 12, 31)),
@@ -46,7 +46,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Vehicle_details_creator_and_date_from_the_client_are_ignored()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         var response = await client.PostAsJsonAsync("/api/services", new
         {
@@ -76,7 +76,7 @@ public sealed class ServiceTests : IDisposable
     [InlineData("22940201", "תקלה", "", "לתאר את הטיפול")]
     public async Task Invalid_fields_return_400(string plate, string? fault, string? treatment, string message)
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await Save(client, plate: plate, fault: fault, treatment: treatment),
             HttpStatusCode.BadRequest, message);
@@ -87,7 +87,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Text_length_is_limited_to_2000()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await Save(client, fault: new string('א', 2001)), HttpStatusCode.BadRequest, "התקלה");
         Assert.Equal(HttpStatusCode.Created, (await Save(client, fault: new string('א', 2000))).StatusCode);
@@ -96,7 +96,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Missing_request_id_returns_400()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await Save(client, requestId: Guid.Empty), HttpStatusCode.BadRequest, "אינה תקינה");
     }
@@ -134,7 +134,7 @@ public sealed class ServiceTests : IDisposable
     [MemberData(nameof(BadSignatures))]
     public async Task Signature_that_is_not_a_reasonable_png_returns_400(string? signature)
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await Save(client, signature: signature), HttpStatusCode.BadRequest, "החתימה");
         AssertNothingWasSaved();
@@ -143,7 +143,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Saving_the_same_form_again_returns_the_first_record()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         var requestId = Guid.NewGuid();
         var first = await Save(client, requestId);
         // ניסיון חוזר מצליח גם כשהמאגר נפל בינתיים
@@ -159,7 +159,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Simultaneous_saves_of_the_same_form_create_one_record()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         var requestId = Guid.NewGuid();
 
         var responses = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Save(client, requestId)));
@@ -172,7 +172,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Changed_form_with_the_same_request_id_is_not_reported_as_saved()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         var requestId = Guid.NewGuid();
         var id = await ReadId(await Save(client, requestId, fault: "מקורי"));
 
@@ -184,7 +184,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Registry_failure_after_the_search_does_not_fail_the_save()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         await client.GetAsync("/api/vehicles/22940201");
         _app.Registry.Failure = new HttpRequestException("no network");
 
@@ -196,7 +196,7 @@ public sealed class ServiceTests : IDisposable
     public async Task Unknown_vehicle_is_not_saved()
     {
         _app.Registry.Body = """{"success": true, "result": {"records": []}}""";
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await Save(client), HttpStatusCode.NotFound, "לא נמצא במאגר");
         AssertNothingWasSaved();
@@ -205,7 +205,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Saves_are_limited_per_user()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         for (var i = 0; i < 10; i++)
         {
             Assert.Equal(HttpStatusCode.Created, (await Save(client)).StatusCode);
@@ -217,7 +217,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task List_is_sorted_from_new_to_old_without_signatures()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         var services = await Search(client, "");
 
@@ -230,7 +230,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Search_finds_by_plate_model_or_text()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
         await Save(client, fault: "100% מילה-ייחודית", treatment: "החלפת FILTER");
 
         Assert.All(await Search(client, "206-28-202"), s => Assert.Equal("20628202", s.Plate));
@@ -247,7 +247,7 @@ public sealed class ServiceTests : IDisposable
     [Fact]
     public async Task Too_long_search_returns_400()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await client.GetAsync("/api/services?search=" + new string('x', 101)),
             HttpStatusCode.BadRequest, "ארוך מדי");
@@ -258,7 +258,7 @@ public sealed class ServiceTests : IDisposable
     [InlineData("/signature")]
     public async Task Unknown_service_returns_404(string suffix)
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         await AssertError(await client.GetAsync($"/api/services/{Guid.NewGuid()}{suffix}"),
             HttpStatusCode.NotFound, "הטיפול לא נמצא");
@@ -270,7 +270,7 @@ public sealed class ServiceTests : IDisposable
     [InlineData("DELETE")]
     public async Task Signed_service_cannot_be_changed_or_deleted(string method)
     {
-        var client = await _app.CreateLoggedInClient("manager");
+        var client = await _app.CreateLoggedInClient("מנהל");
         var id = (await Search(client, ""))[0].Id;
 
         var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), $"/api/services/{id}"));

@@ -41,7 +41,6 @@ export default function LoginPage() {
         <label htmlFor="userName">שם משתמש</label>
         <input
           id="userName"
-          dir="ltr"
           autoComplete="username"
           autoCapitalize="none"
           spellCheck={false}

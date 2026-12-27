@@ -14,7 +14,7 @@ public sealed class DashboardTests : IDisposable
     [Fact]
     public async Task All_time_summary_matches_the_sample_data()
     {
-        var client = await _app.CreateLoggedInClient("manager");
+        var client = await _app.CreateLoggedInClient("מנהל");
 
         var summary = await GetSummary(client, "");
 
@@ -34,7 +34,7 @@ public sealed class DashboardTests : IDisposable
     [InlineData("?from=2025-01-01&to=2025-01-31", 0, 0, 0)]
     public async Task Period_applies_to_the_summary_and_to_the_list(string query, int services, int vehicles, int repeats)
     {
-        var client = await _app.CreateLoggedInClient("manager");
+        var client = await _app.CreateLoggedInClient("מנהל");
 
         var summary = await GetSummary(client, query);
 
@@ -52,7 +52,7 @@ public sealed class DashboardTests : IDisposable
     [InlineData("2025-03-28", "2025-03-27T22:00:00Z", "2025-03-28T20:59:59Z")]
     public async Task Day_starts_and_ends_at_midnight_in_israel(string day, string first, string last)
     {
-        var client = await _app.CreateLoggedInClient("manager");
+        var client = await _app.CreateLoggedInClient("מנהל");
         var start = DateTimeOffset.Parse(first).UtcDateTime;
         var end = DateTimeOffset.Parse(last).UtcDateTime;
         AddServices(start.AddSeconds(-1), start, end, end.AddSeconds(1));
@@ -66,7 +66,7 @@ public sealed class DashboardTests : IDisposable
     [Fact]
     public async Task List_combines_search_and_period()
     {
-        var client = await _app.CreateLoggedInClient("mechanic");
+        var client = await _app.CreateLoggedInClient("מכונאי");
 
         var service = Assert.Single(await GetList(client, "?search=ignis&from=2026-12-10&to=2026-12-31"));
 
@@ -82,7 +82,7 @@ public sealed class DashboardTests : IDisposable
     [InlineData("?to=9999-12-31", "אינו תקין")]
     public async Task Invalid_period_returns_400(string query, string message)
     {
-        var client = await _app.CreateLoggedInClient("manager");
+        var client = await _app.CreateLoggedInClient("מנהל");
 
         foreach (var path in new[] { "/api/dashboard", "/api/services" })
         {
