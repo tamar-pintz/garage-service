@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, ApiError, errorMessage } from '../api'
 import type { User } from '../auth'
+import Icon from '../components/Icon'
 import SignatureField from '../components/SignatureField'
 import VehicleCard, { type Vehicle } from '../components/VehicleCard'
 import { clearDraft, getDraft, keepDraft, type IntakeForm } from '../draft'
@@ -122,21 +123,24 @@ export default function IntakePage({ user }: { user: User }) {
       <form onSubmit={handleSearch} noValidate>
         <div className="search-row">
           <label htmlFor="plate">מספר רישוי</label>
-          <input
-            id="plate"
-            dir="ltr"
-            inputMode="numeric"
-            autoComplete="off"
-            value={plate}
-            disabled={isSaving}
-            onChange={(event) => {
-              setPlate(event.target.value)
-              resetVehicle()
-            }}
-            aria-invalid={Boolean(plateError)}
-            aria-describedby="plate-error"
-          />
+          {/* נראה כמו לוחית רישוי. הפס הכחול מצויר ב-CSS */}
+          <div className="plate" dir="ltr">
+            <input
+              id="plate"
+              inputMode="numeric"
+              autoComplete="off"
+              value={plate}
+              disabled={isSaving}
+              onChange={(event) => {
+                setPlate(event.target.value)
+                resetVehicle()
+              }}
+              aria-invalid={Boolean(plateError)}
+              aria-describedby="plate-error"
+            />
+          </div>
           <button type="submit" className="button" disabled={isSearching || isSaving}>
+            <Icon name="search" />
             {isSearching ? 'מחפש...' : 'חיפוש'}
           </button>
         </div>
@@ -153,7 +157,7 @@ export default function IntakePage({ user }: { user: User }) {
         <fieldset disabled={isSaving}>
           <div className="two-columns">
             <div>
-              <label htmlFor="fault">תיאור התקלה</label>
+              <label htmlFor="fault"><Icon name="fault" />תיאור התקלה</label>
               <textarea
                 id="fault"
                 rows={3}
@@ -166,7 +170,7 @@ export default function IntakePage({ user }: { user: User }) {
             </div>
 
             <div>
-              <label htmlFor="treatment">אופן הטיפול</label>
+              <label htmlFor="treatment"><Icon name="treatment" />אופן הטיפול</label>
               <textarea
                 id="treatment"
                 rows={3}
@@ -182,7 +186,13 @@ export default function IntakePage({ user }: { user: User }) {
           <div className="two-columns intake-end">
             <SignatureField initial={draft?.signature} onChange={setSignature} error={errors.signature} />
 
-            <button type="submit" className="button">{isSaving ? 'שומר...' : 'שמירת הטיפול'}</button>
+            <div className="save">
+              <p>אחרי השמירה אי אפשר לערוך את הטיפול.</p>
+              <button type="submit" className="button">
+                <Icon name="save" />
+                {isSaving ? 'שומר...' : 'שמירת הטיפול'}
+              </button>
+            </div>
           </div>
         </fieldset>
         <p className="error" role="alert">{saveError}</p>

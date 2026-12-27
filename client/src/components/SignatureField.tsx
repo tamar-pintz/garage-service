@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { flushSync } from 'react-dom'
+import Icon from './Icon'
 import SignaturePad, { type PointGroup } from 'signature_pad'
 
 export type Signature = {
@@ -90,7 +91,7 @@ export default function SignatureField({ initial, onChange, error }: Props) {
   return (
     <div className="signature">
       <div className="signature-head">
-        <span id="signature-label">חתימה</span>
+        <span id="signature-label"><Icon name="signature" />חתימה</span>
         <button type="button" onClick={clear}>ניקוי החתימה</button>
       </div>
       <canvas

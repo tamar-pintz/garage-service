@@ -1,10 +1,13 @@
 :root {
-  --bg: #f3f5f8;
+  --bg: #f2f6fb;
   --surface: #fff;
   --text: #1c2733;
   --muted: #5a6877;
-  --border: #d5dce4;
+  --border: #dbe3ec;
+  --field-border: #8190a1;
   --primary: #1d4e79;
+  --primary-soft: #e4eef8;
+  --shadow: 0 1px 2px rgb(22 61 99 / 6%), 0 8px 28px rgb(22 61 99 / 8%);
   --error: #b3261e;
 }
 
@@ -40,14 +43,26 @@ a {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 2rem;
-  padding: 0.75rem 1rem;
-  background: var(--primary);
+  padding: 0.6rem 1rem;
+  background: linear-gradient(to left, #163d63, #24649b);
   color: #fff;
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
   font-size: 1.15rem;
   font-weight: 600;
+}
+
+.brand img {
+  display: block;
+  width: 36px;
+  height: 36px;
+  /* מפריד את הלוגו מהרקע הכחול של הכותרת */
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 35%);
 }
 
 .nav {
@@ -57,8 +72,8 @@ a {
 }
 
 .nav a {
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
   color: #fff;
   text-decoration: none;
 }
@@ -84,7 +99,8 @@ a {
   padding: 1.25rem;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
 }
 
 .card h1 {
@@ -113,8 +129,8 @@ a {
 
 .user button {
   padding: 0.4rem 0.75rem;
-  border: 1px solid #fff;
-  border-radius: 6px;
+  border: 1px solid rgb(255 255 255 / 60%);
+  border-radius: 999px;
   background: transparent;
   color: #fff;
   font: inherit;
@@ -127,7 +143,19 @@ a {
 }
 
 .login .button {
+  width: 100%;
   margin-top: 1rem;
+}
+
+.login h1 {
+  text-align: center;
+}
+
+.login-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin: 0.25rem auto 0.75rem;
 }
 
 label {
@@ -141,20 +169,41 @@ select,
 textarea {
   width: 100%;
   padding: 0.6rem 0.75rem;
-  border: 1px solid var(--muted);
-  border-radius: 6px;
+  border: 1px solid var(--field-border);
+  border-radius: 10px;
   font: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   padding: 0.6rem 1.25rem;
   border: 0;
-  border-radius: 6px;
+  border-radius: 10px;
   background: var(--primary);
   color: #fff;
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.15s;
+}
+
+.button:not(.secondary):enabled:hover {
+  background: #2767a0;
+}
+
+.icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .button:disabled {
@@ -177,7 +226,7 @@ textarea {
 .notice {
   margin: 0.5rem 0;
   padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+  border-radius: 10px;
   background: #fff4dc;
 }
 
@@ -201,9 +250,56 @@ textarea {
   flex: none;
 }
 
-.search-row input {
+/* שדה המספר בצורת לוחית רישוי */
+.plate {
+  display: flex;
+  flex: 1;
   /* בלי זה השדה לא מתכווץ, והכפתור גולש במסך צר */
   min-width: 0;
+  overflow: hidden;
+  border: 2px solid #1c2733;
+  border-radius: 10px;
+  background: #ffd23f;
+}
+
+.plate::before {
+  content: 'IL';
+  display: grid;
+  flex: none;
+  place-items: end center;
+  width: 1.75rem;
+  padding-bottom: 0.2rem;
+  background: #1f4fa3;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.plate input {
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #1c2733;
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  text-align: center;
+}
+
+/* סימון המיקוד והשגיאה על הלוחית כולה */
+.plate input:focus-visible {
+  outline: none;
+}
+
+.plate:focus-within {
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.plate:has([aria-invalid='true']) {
+  border-color: var(--error);
 }
 
 .vehicle {
@@ -211,9 +307,9 @@ textarea {
   grid-template-columns: repeat(4, 1fr);
   gap: 0.25rem 0.75rem;
   margin: 0.5rem 0;
-  padding: 0.5rem 0.75rem;
-  border-radius: 8px;
-  background: var(--bg);
+  padding: 0.6rem 0.9rem;
+  border-radius: 14px;
+  background: linear-gradient(to left, var(--primary-soft), #f4f8fc);
 }
 
 .vehicle dt {
@@ -248,6 +344,21 @@ textarea {
 
 .intake .vehicle {
   margin: 0;
+  animation: appear 0.25s ease-out;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .intake .signature {
@@ -259,8 +370,40 @@ textarea {
   font-size: 1.2rem;
 }
 
+.intake label,
+#signature-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
 .intake label {
-  margin: 0 0 0.2rem;
+  margin: 0 0 0.3rem;
+}
+
+.intake label .icon,
+#signature-label .icon {
+  color: #2f7fc1;
+}
+
+.intake textarea {
+  background: #fafcfe;
+}
+
+.intake textarea:focus {
+  background: #fff;
+}
+
+.save {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.save p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
 .intake input,
@@ -297,11 +440,12 @@ textarea {
 
 .signature-head button {
   padding: 0.2rem 0.75rem;
-  border: 1px solid var(--primary);
-  border-radius: 6px;
-  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  background: var(--primary-soft);
   color: var(--primary);
   font: inherit;
+  font-size: 0.875rem;
   cursor: pointer;
 }
 
@@ -311,9 +455,10 @@ textarea {
   /* היחס קבוע, כדי שהחתימה תתאים גם אחרי סיבוב הטלפון */
   aspect-ratio: 5 / 2;
   /* צל ולא border: מסגרת רגילה הייתה מזיזה את נקודות החתימה */
-  box-shadow: 0 0 0 1px var(--muted);
-  border-radius: 6px;
-  background: #fff;
+  box-shadow: 0 0 0 1px var(--field-border);
+  border-radius: 12px;
+  /* קו חתימה מקווקו. הוא רקע של הדף, ולא נכנס לתמונה שנשמרת */
+  background: repeating-linear-gradient(to right, #b9c6d4 0 6px, transparent 6px 12px) center 76% / 84% 1px no-repeat #fafcfe;
   cursor: crosshair;
   /* הדף לא נגלל בזמן חתימה במגע */
   touch-action: none;
@@ -357,7 +502,7 @@ fieldset:disabled canvas {
   width: 100%;
   max-width: 400px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 12px;
   background: #fff;
 }
 
@@ -454,7 +599,7 @@ fieldset:disabled canvas {
   width: min(360px, calc(100vw - 2rem));
   padding: 1.25rem;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 18px;
   color: var(--text);
 }
 
@@ -535,9 +680,19 @@ button.stat:enabled {
     padding: 0.5rem;
   }
 
-  .header:has(.nav) .brand,
+  /* הלוגו נשאר, בלי השם */
+  .header:has(.nav) .brand span,
   .user span {
     display: none;
+  }
+
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+
+  .nav {
+    gap: 0;
   }
 
   .nav a,
@@ -563,9 +718,29 @@ button.stat:enabled {
   }
 
   .intake {
-    --compact: 612px;
+    /* שדה החתימה גבוה יותר ככל שהמסך רחב, לפי היחס 5 ל-2 */
+    --compact: calc(620px + (100vw - 360px) * 0.4);
     --spaces: 7;
     padding: 0.75rem;
+  }
+
+  /* מקום ל-8 ספרות עם מקפים, גם במסך צר */
+  .search-row .icon {
+    display: none;
+  }
+
+  .search-row .button {
+    padding-inline: 0.75rem;
+  }
+
+  .plate::before {
+    width: 1.4rem;
+  }
+
+  .plate input {
+    padding-inline: 0.25rem;
+    font-size: 1.15rem;
+    letter-spacing: 0.03em;
   }
 
   /* שם המסך כבר מסומן בתפריט */

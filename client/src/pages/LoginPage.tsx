@@ -34,6 +34,7 @@ export default function LoginPage() {
 
   return (
     <section className="card login">
+      <img className="login-logo" src="/favicon.svg" alt="" />
       <h1>כניסה למערכת</h1>
       {notice && <p className="notice" role="status">{notice}</p>}
 

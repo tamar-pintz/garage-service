@@ -50,7 +50,10 @@ export default function App() {
   return (
     <>
       <header className="header">
-        <span className="brand">ניהול טיפולי רכב</span>
+        <div className="brand">
+          <img src="/favicon.svg" alt="" />
+          <span>ניהול טיפולי רכב</span>
+        </div>
         {user && (
           <>
             <nav className="nav" aria-label="תפריט ראשי">
