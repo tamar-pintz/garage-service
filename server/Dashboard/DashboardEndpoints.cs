@@ -1,12 +1,44 @@
 using GarageService.Auth;
+using GarageService.Data;
+using GarageService.Services;
+using Microsoft.EntityFrameworkCore;
 
 namespace GarageService.Dashboard;
+
+public record RepeatVehicle(string Plate, string? Manufacturer, string? Model, int? Year, int ServiceCount);
+
+public record DashboardSummary(int ServiceCount, int VehicleCount, List<RepeatVehicle> RepeatVehicles);
 
 public static class DashboardEndpoints
 {
     public static void MapDashboard(this WebApplication app)
     {
-        // המדדים עוד לא מומשו. ההרשאה כבר נאכפת
-        app.MapGet("/api/dashboard", () => Results.NoContent()).RequireAuthorization(AuthSetup.ManagerOnly);
+        app.MapGet("/api/dashboard", GetSummary).RequireAuthorization(AuthSetup.ManagerOnly);
+    }
+
+    private static async Task<IResult> GetSummary(
+        string? from, string? to, AppDbContext db, CancellationToken cancellationToken)
+    {
+        if (ServicePeriod.TryCreate(from, to, out var period) is { } error)
+        {
+            return Results.BadRequest(new ErrorResponse(error));
+        }
+
+        // שאילתה אחת לכל המדדים, כדי שלא יסתרו זה את זה אם נשמר טיפול באמצע
+        var services = await period.Filter(db.ServiceRecords)
+            .OrderByDescending(r => r.CreatedAtUtc)
+            .Select(r => new { r.Plate, r.Manufacturer, r.Model, r.Year })
+            .ToListAsync(cancellationToken);
+
+        var vehicles = services.GroupBy(s => s.Plate).ToList();
+
+        // רכב שחזר עשוי להעיד על תיקון שלא הצליח. פרטי הרכב הם מהטיפול האחרון שלו
+        var repeatVehicles = vehicles
+            .Where(v => v.Count() > 1)
+            .OrderByDescending(v => v.Count())
+            .Select(v => new RepeatVehicle(v.Key, v.First().Manufacturer, v.First().Model, v.First().Year, v.Count()))
+            .ToList();
+
+        return Results.Ok(new DashboardSummary(services.Count, vehicles.Count, repeatVehicles));
     }
 }

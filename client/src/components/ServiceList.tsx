@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, errorMessage } from '../api'
-import { formatDateTime } from '../format'
+import { formatDateTime, vehicleName } from '../format'
 
 type ServiceSummary = {
   id: string
@@ -16,12 +16,19 @@ type ServiceSummary = {
 }
 
 // טבלה במחשב, כרטיסים בטלפון. המעבר נעשה ב-CSS בלבד
-export default function ServiceList() {
+// בלי תאריכים מוצגים כל הטיפולים
+export default function ServiceList({ from = '', to = '' }: { from?: string; to?: string }) {
   const [search, setSearch] = useState('')
   const [services, setServices] = useState<ServiceSummary[] | null>(null)
   const [error, setError] = useState('')
   const [attempt, setAttempt] = useState(0)
   const query = search.trim()
+
+  // בהחלפת תקופה לא משאירים על המסך טיפולים של התקופה הקודמת
+  useEffect(() => {
+    setServices(null)
+    setError('')
+  }, [from, to])
 
   useEffect(() => {
     // תשובה של חיפוש קודם שהגיעה באיחור לא מוצגת
@@ -29,7 +36,7 @@ export default function ServiceList() {
 
     async function load() {
       try {
-        const found = await api<ServiceSummary[]>(`/services?search=${encodeURIComponent(query)}`)
+        const found = await api<ServiceSummary[]>(`/services?${new URLSearchParams({ search: query, from, to })}`)
         if (!isCurrent) return
         setServices(found)
         setError('')
@@ -46,7 +53,7 @@ export default function ServiceList() {
       isCurrent = false
       clearTimeout(timer)
     }
-  }, [query, attempt])
+  }, [query, from, to, attempt])
 
   return (
     <>
@@ -107,10 +114,7 @@ export default function ServiceList() {
     if (error) return ''
     if (!services) return 'טוען טיפולים...'
     if (services.length > 0) return `טיפולים ברשימה: ${services.length}`
-    return query ? 'לא נמצאו טיפולים שמתאימים לחיפוש.' : 'עוד לא נרשמו טיפולים.'
+    if (query) return 'לא נמצאו טיפולים שמתאימים לחיפוש.'
+    return from || to ? 'לא נרשמו טיפולים בתקופה שנבחרה.' : 'עוד לא נרשמו טיפולים.'
   }
-}
-
-function vehicleName({ manufacturer, model, year }: ServiceSummary) {
-  return [manufacturer, model, year].filter(Boolean).join(' ') || 'לא ידוע'
 }

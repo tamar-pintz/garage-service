@@ -29,7 +29,7 @@ public sealed class AuthTests : IDisposable
     }
 
     [Theory]
-    [InlineData("manager", "Manager", HttpStatusCode.NoContent)]
+    [InlineData("manager", "Manager", HttpStatusCode.OK)]
     [InlineData("mechanic", "Mechanic", HttpStatusCode.Forbidden)]
     public async Task Only_a_manager_can_reach_the_dashboard(string userName, string role, HttpStatusCode expected)
     {

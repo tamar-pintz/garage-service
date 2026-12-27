@@ -129,9 +129,11 @@ public static class ServiceEndpoints
                 "הטופס הזה כבר נשמר בניסיון קודם, והשינויים שנעשו אחריו לא נשמרו. הטיפול מופיע במסך הטיפולים."));
     }
 
-    private static async Task<IResult> GetList(string? search, AppDbContext db, CancellationToken cancellationToken)
+    private static async Task<IResult> GetList(
+        string? search, string? from, string? to, AppDbContext db, CancellationToken cancellationToken)
     {
-        var records = db.ServiceRecords.AsNoTracking();
+        if (ServicePeriod.TryCreate(from, to, out var period) is { } error) return BadRequest(error);
+        var records = period.Filter(db.ServiceRecords.AsNoTracking());
 
         var text = search?.Trim().ToLowerInvariant();
         if (text?.Length > MaxSearchLength) return BadRequest("החיפוש ארוך מדי. אפשר להזין עד 100 תווים.");
