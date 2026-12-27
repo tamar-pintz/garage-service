@@ -15,7 +15,7 @@ type ServiceSummary = {
   createdBy: string
 }
 
-// טבלה במחשב, כרטיסים בטלפון. המעבר נעשה ב-CSS בלבד
+// טבלה במחשב, רשימה של שתי שורות לטיפול בטלפון. המעבר נעשה ב-CSS בלבד
 // בלי תאריכים מוצגים כל הטיפולים
 export default function ServiceList({ from = '', to = '' }: { from?: string; to?: string }) {
   const [search, setSearch] = useState('')
@@ -60,6 +60,7 @@ export default function ServiceList({ from = '', to = '' }: { from?: string; to?
       <label htmlFor="service-search">חיפוש לפי מספר רישוי, דגם או טקסט</label>
       <input
         id="service-search"
+        className="list-search"
         type="search"
         autoComplete="off"
         maxLength={100}
@@ -93,13 +94,13 @@ export default function ServiceList({ from = '', to = '' }: { from?: string; to?
           <tbody>
             {services.map((service) => (
               <tr key={service.id}>
-                <td data-label="תאריך">{formatDateTime(service.createdAtUtc)}</td>
-                <td data-label="מספר רישוי">{service.plate}</td>
-                <td data-label="רכב"><bdi>{vehicleName(service)}</bdi></td>
-                <td data-label="תקלה"><div className="clamp" dir="auto">{service.faultDescription}</div></td>
-                <td data-label="טיפול"><div className="clamp" dir="auto">{service.treatmentDescription}</div></td>
-                <td data-label="נרשם על ידי">{service.createdBy}</td>
-                <td>
+                <td className="service-date">{formatDateTime(service.createdAtUtc)}</td>
+                <td className="service-plate">{service.plate}</td>
+                <td className="service-vehicle"><bdi>{vehicleName(service)}</bdi></td>
+                <td className="service-fault"><div className="clamp" dir="auto">{service.faultDescription}</div></td>
+                <td className="wide-only"><div className="clamp" dir="auto">{service.treatmentDescription}</div></td>
+                <td className="wide-only service-author">{service.createdBy}</td>
+                <td className="service-link">
                   <Link to={`/services/${service.id}`} aria-label={`פרטי הטיפול ברכב ${service.plate}`}>פרטים</Link>
                 </td>
               </tr>

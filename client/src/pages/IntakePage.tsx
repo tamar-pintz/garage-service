@@ -115,13 +115,13 @@ export default function IntakePage({ user }: { user: User }) {
   }
 
   return (
-    <section className="card">
+    <section className="card narrow intake">
       <h1>קליטת רכב</h1>
       {draft && <p className="notice" role="status">הטופס שוחזר אחרי הכניסה מחדש. הטיפול עוד לא נשמר.</p>}
 
       <form onSubmit={handleSearch} noValidate>
-        <label htmlFor="plate">מספר רישוי</label>
         <div className="search-row">
+          <label htmlFor="plate">מספר רישוי</label>
           <input
             id="plate"
             dir="ltr"
@@ -151,31 +151,39 @@ export default function IntakePage({ user }: { user: User }) {
       <form onSubmit={handleSave} noValidate>
         {/* בזמן השמירה הטופס נעול, כדי ששינוי לא יאבד במעבר למסך הפרטים */}
         <fieldset disabled={isSaving}>
-          <label htmlFor="fault">תיאור התקלה</label>
-          <textarea
-            id="fault"
-            rows={3}
-            value={fault}
-            onChange={(event) => setFault(event.target.value)}
-            aria-invalid={Boolean(errors.fault)}
-            aria-describedby="fault-error"
-          />
-          <p id="fault-error" className="error" aria-live="polite">{errors.fault}</p>
+          <div className="two-columns">
+            <div>
+              <label htmlFor="fault">תיאור התקלה</label>
+              <textarea
+                id="fault"
+                rows={3}
+                value={fault}
+                onChange={(event) => setFault(event.target.value)}
+                aria-invalid={Boolean(errors.fault)}
+                aria-describedby="fault-error"
+              />
+              <p id="fault-error" className="error" aria-live="polite">{errors.fault}</p>
+            </div>
 
-          <label htmlFor="treatment">אופן הטיפול</label>
-          <textarea
-            id="treatment"
-            rows={3}
-            value={treatment}
-            onChange={(event) => setTreatment(event.target.value)}
-            aria-invalid={Boolean(errors.treatment)}
-            aria-describedby="treatment-error"
-          />
-          <p id="treatment-error" className="error" aria-live="polite">{errors.treatment}</p>
+            <div>
+              <label htmlFor="treatment">אופן הטיפול</label>
+              <textarea
+                id="treatment"
+                rows={3}
+                value={treatment}
+                onChange={(event) => setTreatment(event.target.value)}
+                aria-invalid={Boolean(errors.treatment)}
+                aria-describedby="treatment-error"
+              />
+              <p id="treatment-error" className="error" aria-live="polite">{errors.treatment}</p>
+            </div>
+          </div>
 
-          <SignatureField initial={draft?.signature} onChange={setSignature} error={errors.signature} />
+          <div className="two-columns intake-end">
+            <SignatureField initial={draft?.signature} onChange={setSignature} error={errors.signature} />
 
-          <button type="submit" className="button">{isSaving ? 'שומר...' : 'שמירת הטיפול'}</button>
+            <button type="submit" className="button">{isSaving ? 'שומר...' : 'שמירת הטיפול'}</button>
+          </div>
         </fieldset>
         <p className="error" role="alert">{saveError}</p>
       </form>

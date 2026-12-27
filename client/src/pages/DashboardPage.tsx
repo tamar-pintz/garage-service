@@ -75,7 +75,7 @@ export default function DashboardPage() {
             <li key={vehicle.plate}>
               <strong>{vehicle.plate}</strong>
               <bdi>{vehicleName(vehicle)}</bdi>
-              <span>{vehicle.serviceCount} טיפולים</span>
+              <span className="repeat-count">{vehicle.serviceCount} טיפולים</span>
             </li>
           ))}
         </ul>

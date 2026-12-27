@@ -34,7 +34,7 @@ export default function ServiceDetailsPage() {
   }, [id, attempt])
 
   return (
-    <section className="card">
+    <section className="card narrow">
       <h1>פרטי טיפול</h1>
       {justSaved && <p className="notice success" role="status">הטיפול והחתימה נשמרו בהצלחה.</p>}
 
@@ -50,10 +50,16 @@ export default function ServiceDetailsPage() {
         <>
           <p>נרשם ב-{formatDateTime(service.createdAtUtc)} על ידי {service.createdBy}</p>
           <VehicleCard vehicle={service.vehicle} />
-          <h2>תיאור התקלה</h2>
-          <p className="free-text" dir="auto">{service.faultDescription}</p>
-          <h2>אופן הטיפול</h2>
-          <p className="free-text" dir="auto">{service.treatmentDescription}</p>
+          <div className="two-columns">
+            <div>
+              <h2>תיאור התקלה</h2>
+              <p className="free-text" dir="auto">{service.faultDescription}</p>
+            </div>
+            <div>
+              <h2>אופן הטיפול</h2>
+              <p className="free-text" dir="auto">{service.treatmentDescription}</p>
+            </div>
+          </div>
           <h2>חתימה</h2>
           {signatureFailed
             ? <p className="error" role="alert">לא ניתן לטעון את החתימה. אפשר לרענן את הדף ולנסות שוב.</p>
