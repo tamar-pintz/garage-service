@@ -54,12 +54,4 @@ dotnet test tests
 | tests | בדיקות אוטומטיות |
 | seed | נתוני הדוגמה שמהם נוצר המסד |
 | docs | [מסמך העבודה](docs/work-summary.md) |
-
-## יצירת מסד חדש (לא חובה)
-
-המסד המצורף מוכן לשימוש. כדי ליצור אותו מחדש, עוצרים את השרת, מוחקים את server/Data/garage.db, וקובעים סיסמאות בתיקייה server לפני ההרצה:
-
-```
-dotnet user-secrets set "SeedPasswords:manager" "<password>"
-dotnet user-secrets set "SeedPasswords:mechanic" "<password>"
 ```
