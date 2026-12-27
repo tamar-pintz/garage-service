@@ -2,6 +2,7 @@ using GarageService;
 using GarageService.Auth;
 using GarageService.Dashboard;
 using GarageService.Data;
+using GarageService.Vehicles;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +14,7 @@ builder.WebHost.ConfigureKestrel(options =>
 
 builder.Services.AddDatabase();
 builder.Services.AddAuth(builder.Environment);
+builder.Services.AddVehicles();
 
 // בפיתוח בקשה לא תקינה זורקת חריגה. כאן היא מחזירה 400 בכל סביבה
 builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
@@ -39,12 +41,14 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseClientHeaderCheck();
-app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
+// אחרי זיהוי המשתמש, כי חיפושי רכב מוגבלים לפי משתמש
+app.UseRateLimiter();
 
 app.MapGet("/api/health", () => Results.Text("ok")).AllowAnonymous();
 app.MapAuth();
+app.MapVehicles();
 app.MapDashboard();
 
 // נתיב API שלא קיים מחזיר 404. כל נתיב אחר מחזיר את דף React, והניתוב נעשה בלקוח

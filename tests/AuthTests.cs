@@ -12,6 +12,7 @@ public sealed class AuthTests : IDisposable
     [InlineData("GET", "/api/auth/me")]
     [InlineData("POST", "/api/auth/logout")]
     [InlineData("GET", "/api/dashboard")]
+    [InlineData("GET", "/api/vehicles/22940201")]
     public async Task Protected_routes_return_401_without_login(string method, string path)
     {
         var response = await _app.CreateApiClient().SendAsync(new HttpRequestMessage(new HttpMethod(method), path));

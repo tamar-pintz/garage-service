@@ -1,7 +1,10 @@
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
+using Microsoft.Extensions.DependencyInjection;
+using GarageService.Vehicles;
 
 namespace GarageService.Tests;
 
@@ -14,6 +17,7 @@ public sealed class TestApp : WebApplicationFactory<Program>
 
     private readonly DirectoryInfo _folder = Directory.CreateTempSubdirectory("garage-tests-");
 
+    public FakeRegistry Registry { get; } = new();
     public string DatabasePath => Path.Combine(_folder.FullName, "test.db");
     public string? SeedManagerPassword { get; init; } = ManagerPassword;
 
@@ -46,7 +50,10 @@ public sealed class TestApp : WebApplicationFactory<Program>
             .UseWebRoot(_folder.FullName)
             .UseSetting("DatabasePath", DatabasePath)
             .UseSetting("SeedPasswords:manager", SeedManagerPassword)
-            .UseSetting("SeedPasswords:mechanic", MechanicPassword);
+            .UseSetting("SeedPasswords:mechanic", MechanicPassword)
+            // אף בדיקה לא פונה למאגר האמיתי. שאר הגדרות הלקוח נשארות כמו בשרת
+            .ConfigureTestServices(services => services.AddHttpClient(nameof(VehicleRegistry))
+                .ConfigurePrimaryHttpMessageHandler(() => Registry));
     }
 
     protected override void Dispose(bool disposing)

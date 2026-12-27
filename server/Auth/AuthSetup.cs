@@ -1,7 +1,9 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using GarageService.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace GarageService.Auth;
 
@@ -9,6 +11,7 @@ public static class AuthSetup
 {
     public const string ManagerOnly = "ManagerOnly";
     public const string LoginRateLimit = "login";
+    public const string VehicleRateLimit = "vehicle";
 
     public static void AddAuth(this IServiceCollection services, IWebHostEnvironment environment)
     {
@@ -49,13 +52,21 @@ public static class AuthSetup
                 context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromMinutes(1) }));
 
+            // לפי משתמש, כדי שהשרת לא ישמש לסריקת מאגר הרכב
+            options.AddPolicy(VehicleRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromMinutes(1) }));
+
             options.OnRejected = async (context, _) =>
             {
                 var http = context.HttpContext;
+                var policy = http.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName;
                 http.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("GarageService.Auth")
-                    .LogWarning("Login blocked by rate limit, from {Ip}", http.Connection.RemoteIpAddress);
-                await WriteError(http, StatusCodes.Status429TooManyRequests,
-                    "בוצעו יותר מדי ניסיונות כניסה. יש להמתין דקה ולנסות שוב.");
+                    .LogWarning("Blocked by rate limit {Policy}, from {Ip}, user {UserId}", policy,
+                        http.Connection.RemoteIpAddress, http.User.FindFirstValue(ClaimTypes.NameIdentifier));
+                await WriteError(http, StatusCodes.Status429TooManyRequests, policy == VehicleRateLimit
+                    ? "בוצעו יותר מדי חיפושים. יש להמתין דקה ולנסות שוב."
+                    : "בוצעו יותר מדי ניסיונות כניסה. יש להמתין דקה ולנסות שוב.");
             };
         });
     }
