@@ -4,6 +4,7 @@ using GarageService.Data;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace GarageService.Auth;
 
@@ -34,6 +35,8 @@ public static class AuthSetup
                 context.ShouldRenew = context.ElapsedTime > TimeSpan.FromMinutes(1);
                 return Task.CompletedTask;
             };
+
+            options.Events.OnValidatePrincipal = RejectIfUserChanged;
 
             // ברירת המחדל היא הפניה לדף כניסה. ב-API מחזירים קוד שגיאה
             options.Events.OnRedirectToLogin = context =>
@@ -78,6 +81,19 @@ public static class AuthSetup
                 });
             };
         });
+    }
+
+    // העוגייה זוכרת את המשתמש כפי שהיה בזמן הכניסה. משתמש שנמחק או שתפקידו השתנה נחסם מיד, ולא רק כשתפוג
+    private static async Task RejectIfUserChanged(CookieValidatePrincipalContext context)
+    {
+        var db = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
+        var id = int.Parse(context.Principal!.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var user = await db.Users.AsNoTracking().SingleOrDefaultAsync(u => u.Id == id);
+
+        if (user is null || !context.Principal!.IsInRole(user.Role.ToString()))
+        {
+            context.RejectPrincipal();
+        }
     }
 
     private static Task WriteError(HttpContext context, int status, string message)
