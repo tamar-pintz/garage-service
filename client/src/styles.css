@@ -120,7 +120,8 @@ label {
   font-weight: 600;
 }
 
-input {
+input,
+textarea {
   width: 100%;
   padding: 0.6rem 0.75rem;
   border: 1px solid var(--muted);
@@ -155,4 +156,44 @@ input {
   padding: 0.5rem 0.75rem;
   border-radius: 6px;
   background: #fff4dc;
+}
+
+textarea {
+  display: block;
+  resize: vertical;
+}
+
+[aria-invalid='true'] {
+  border-color: var(--error);
+}
+
+.search-row {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 420px;
+}
+
+.search-row input {
+  /* בלי זה השדה לא מתכווץ, והכפתור גולש במסך צר */
+  min-width: 0;
+}
+
+.vehicle {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 0.75rem;
+  margin: 0.5rem 0 1rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: var(--bg);
+}
+
+.vehicle dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.vehicle dd {
+  margin: 0;
+  font-weight: 600;
 }
