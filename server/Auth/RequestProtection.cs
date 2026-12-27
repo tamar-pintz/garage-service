@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.HttpOverrides;
+
 namespace GarageService.Auth;
 
 public static class RequestProtection
@@ -7,6 +9,22 @@ public static class RequestProtection
     private const string ContentSecurityPolicy =
         "default-src 'self'; img-src 'self' data: blob:; object-src 'none'; " +
         "base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
+
+    // ב-Render הבקשות מגיעות דרך Cloudflare ופרוקסי, ב-HTTP. כאן משחזרים את כתובת המשתמש ואת ה-HTTPS המקורי.
+    // מופעל רק שם: בלי פרוקסי, כל אחד יכול לזייף את הכותרות ולעקוף את הגבלת ניסיונות הכניסה
+    public static void UseProxyHeaders(this WebApplication app)
+    {
+        var options = new ForwardedHeadersOptions
+        {
+            ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+            // Cloudflare קובע את הכותרת הזו בעצמו. ב-X-Forwarded-For עלול להישאר ערך שהמשתמש שלח
+            ForwardedForHeaderName = "CF-Connecting-IP",
+        };
+        // כתובות הפרוקסי של Render אינן קבועות, ולכן אין רשימה לבדוק מולה
+        options.KnownNetworks.Clear();
+        options.KnownProxies.Clear();
+        app.UseForwardedHeaders(options);
+    }
 
     public static void UseSecurityHeaders(this WebApplication app)
     {

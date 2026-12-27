@@ -1,0 +1,13 @@
+# הגדרת האתר ב-Render. הסיסמאות מוזנות באתר של Render ולא נשמרות כאן
+services:
+  - type: web
+    name: garage-service
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /api/health
+    envVars:
+      - key: SeedPasswords__manager
+        sync: false
+      - key: SeedPasswords__mechanic
+        sync: false

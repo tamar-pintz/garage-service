@@ -1,0 +1,12 @@
+# רק מה שנחוץ לבנייה נכנס
+*
+!client
+!server
+!seed
+
+**/node_modules
+**/bin
+**/obj
+**/.env*
+server/wwwroot
+server/Data/*.db*

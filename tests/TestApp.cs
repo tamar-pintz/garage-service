@@ -20,6 +20,7 @@ public sealed class TestApp : WebApplicationFactory<Program>
     public FakeRegistry Registry { get; } = new();
     public string DatabasePath => Path.Combine(_folder.FullName, "test.db");
     public string? SeedManagerPassword { get; init; } = ManagerPassword;
+    public bool BehindProxy { get; init; }
 
     // HTTPS, כי בייצור עוגיית הכניסה נשלחת רק בחיבור מאובטח
     public TestApp() => ClientOptions.BaseAddress = new Uri("https://localhost");
@@ -49,6 +50,7 @@ public sealed class TestApp : WebApplicationFactory<Program>
         builder.UseEnvironment("Production")
             .UseWebRoot(_folder.FullName)
             .UseSetting("DatabasePath", DatabasePath)
+            .UseSetting("BehindProxy", BehindProxy.ToString())
             .UseSetting("SeedPasswords:manager", SeedManagerPassword)
             .UseSetting("SeedPasswords:mechanic", MechanicPassword)
             // אף בדיקה לא פונה למאגר האמיתי. שאר הגדרות הלקוח נשארות כמו בשרת

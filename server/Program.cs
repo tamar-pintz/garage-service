@@ -25,6 +25,11 @@ var app = builder.Build();
 app.PrepareDatabase();
 
 // הסדר חשוב: כל שלב מגן על אלה שאחריו
+if (app.Configuration.GetValue<bool>("BehindProxy"))
+{
+    app.UseProxyHeaders();
+}
+
 app.UseSecurityHeaders();
 
 // הפירוט נכתב בלוג, והמשתמש מקבל הודעה כללית בלבד
